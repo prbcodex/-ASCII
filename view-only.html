@@ -4,509 +4,472 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="A living portrait made from animated ASCII characters.">
+  <meta name="description" content="A living portrait made from animated ASCII characters, with subtle eye movement and cinematic sound.">
   <title>Living ASCII Portrait</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #050505; }
-    body { overscroll-behavior: none; }
-    #portrait { position: fixed; inset: 0; display: block; width: 100%; height: 100%; background: #050505; touch-action: none; }
-  </style>
+:root{color-scheme:dark;--ink:#f2f0eb;--muted:#a8a49d;--line:rgba(255,255,255,.13);--gold:#cbb783}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}body{position:fixed;inset:0}#portrait{position:absolute;inset:0;display:block;width:100%;height:100%;background:#050505;touch-action:none}.grain{pointer-events:none;position:absolute;inset:0;opacity:.11;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}#entry{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 48%,rgba(40,40,40,.34),rgba(5,5,5,.98) 68%);transition:opacity .85s ease,visibility .85s ease}#entry.leaving{opacity:0;visibility:hidden;pointer-events:none}.intro{text-align:center;width:min(92vw,440px);display:flex;align-items:center;flex-direction:column;gap:17px}.eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}.intro h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.025em;font-size:clamp(31px,7vw,51px);line-height:1.03;margin:0;color:#f1eee7}.intro p{font-size:12px;line-height:1.7;letter-spacing:.08em;color:#aaa69f;margin:0;max-width:290px}.enter{margin-top:11px;min-width:204px;min-height:49px;border:1px solid rgba(203,183,131,.72);border-radius:999px;background:rgba(255,255,255,.035);color:#e9e1cd;font:600 10px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:0 24px;cursor:pointer;transition:background .2s,transform .2s}.enter:active{transform:scale(.98);background:rgba(203,183,131,.13)}.enter:disabled{opacity:.55;cursor:wait}.soundnote{color:#77736c;font-size:10px;letter-spacing:.08em}.hint{position:absolute;z-index:3;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,8px);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(230,226,216,.42);white-space:nowrap;opacity:0;transition:opacity .8s,transform .8s;pointer-events:none}.hint.visible{opacity:1;transform:translate(-50%,0)}
+.toolbar{position:absolute;z-index:5;left:50%;bottom:calc(13px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(960px,calc(100% - 22px));padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:17px;background:rgba(10,10,10,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;transition:opacity .25s,transform .25s}.toolbar.hidden{opacity:0;transform:translate(-50%,20px);pointer-events:none}.toolbtn,.filebtn{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.045);color:#e6e2d9;font-size:11px;font-weight:550;white-space:nowrap;cursor:pointer}.toolbtn:active,.filebtn:active{background:rgba(255,255,255,.12)}.filebtn input{display:none}.rangebox{display:flex;align-items:center;gap:8px;padding:0 7px;color:#bcb8af;font-size:10px;white-space:nowrap}.rangebox input{width:92px;accent-color:#cbb783}.rangebox output{width:24px;color:#e5d6b5;text-align:right;font-variant-numeric:tabular-nums}.check{display:flex;align-items:center;gap:6px;color:#c5c0b7;font-size:11px;white-space:nowrap;padding:0 5px}.check input{accent-color:#cbb783}.calibration-note{width:100%;text-align:center;font-size:9px;letter-spacing:.08em;color:#aaa18d;min-height:11px}.dragging:after{content:"DROP PHOTO TO REPLACE";position:absolute;z-index:9;inset:12px;border:1px dashed var(--gold);border-radius:20px;background:rgba(8,8,8,.85);display:grid;place-items:center;letter-spacing:.25em;font-size:11px;color:#e7d8b6;pointer-events:none}.studio-mark{position:absolute;left:18px;top:calc(16px + env(safe-area-inset-top));font-size:9px;letter-spacing:.23em;text-transform:uppercase;color:rgba(230,226,216,.4);pointer-events:none}.controls-hidden .hint{opacity:0}.controls-hidden .studio-mark{opacity:.0}
+@media(max-width:600px){.toolbar{width:calc(100% - 14px);gap:6px;padding:8px}.toolbtn,.filebtn{height:35px;padding:0 9px;font-size:10px}.rangebox{gap:5px}.rangebox input{width:66px}.check{font-size:10px}.studio-mark{left:12px;top:calc(12px + env(safe-area-inset-top))}.hint{bottom:calc(12px + env(safe-area-inset-bottom));font-size:8px;letter-spacing:.13em}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
-<body>
-  <canvas id="portrait" aria-label="An animated portrait made of ASCII characters"></canvas>
+<body data-mode="view" id="dropzone">
+  <canvas id="portrait" aria-label="Animated ASCII portrait"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div id="entry" role="dialog" aria-label="Enter the portrait experience">
+    <div class="intro">
+      <div class="eyebrow">An experiment in light</div>
+      <h1>Living ASCII<br>Portrait</h1>
+      <p>A quiet portrait, made of light and little movements.</p>
+      <button class="enter" id="enter" type="button">ENTER WITH SOUND</button>
+      <div class="soundnote">Sound begins after your tap · best with headphones</div>
+    </div>
+  </div>
+  <audio id="soundtrack" preload="auto" loop playsinline></audio>
   <script>
-    const STUDIO = false;
-    const PHOTO = "photo.jpg";
-    const INVERT = null; // null = automatically detect a light photo background
+(() => {
+  "use strict";
+  const PHOTO = "photo.jpg";
+  const INVERT = null; // null = auto-detect a light background; true/false = force
+  const MUSIC = "music.b64";
+  const DEFAULT_EYES = [{ x: 0.39, y: 0.365 }, { x: 0.61, y: 0.365 }];
+  const MAX_CELLS = 24000;
+  const GLYPHS = ".:-=+*#%@";
+  const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STUDIO = document.body.dataset.mode === "studio";
 
-    (() => {
-      "use strict";
+  const canvas = document.getElementById("portrait");
+  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const source = document.createElement("canvas");
+  const sourceCtx = source.getContext("2d", { willReadFrequently: true });
+  const audio = document.getElementById("soundtrack");
+  const entry = document.getElementById("entry");
+  const enterButton = document.getElementById("enter");
+  const hint = document.getElementById("hint");
+  const stage = { x: 0, y: 0, w: 0, h: 0 };
+  const pointer = { x: -9999, y: -9999, active: false };
 
-      const CHARS = ".:-=+*#%@";
-      const MAX_CELLS = 24000;
-      const canvas = document.getElementById("portrait");
-      const ctx = canvas.getContext("2d", { alpha: false });
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const ui = STUDIO ? {
-        toolbar: document.getElementById("toolbar"),
-        file: document.getElementById("photo-file"),
-        cell: document.getElementById("cell-size"),
-        cellValue: document.getElementById("cell-value"),
-        invert: document.getElementById("invert"),
-        replay: document.getElementById("replay"),
-        hide: document.getElementById("hide-controls")
-      } : null;
+  const ui = STUDIO ? {
+    file: document.getElementById("photo-file"),
+    drop: document.getElementById("dropzone"),
+    size: document.getElementById("cell-size"),
+    sizeLabel: document.getElementById("cell-value"),
+    invert: document.getElementById("invert"),
+    replay: document.getElementById("replay"),
+    eyes: document.getElementById("set-eyes"),
+    hide: document.getElementById("hide-controls"),
+    toolbar: document.getElementById("toolbar"),
+    calibration: document.getElementById("calibration-note")
+  } : null;
 
-      let viewWidth = 1;
-      let viewHeight = 1;
-      let dpr = 1;
-      let cellSize = 7;
-      let renderCellSize = 7;
-      let sourceImage = null;
-      let sourceName = "photo.jpg";
-      let autoInvert = false;
-      let invertOverride = INVERT;
-      let cells = [];
-      let sprites = [];
-      let elapsed = 0;
-      let lastFrame = 0;
-      let frameRequest = 0;
-      let pointer = { x: 0, y: 0, active: false };
-      let controlsHidden = false;
-      let pendingImageToken = 0;
+  let width = 1, height = 1, dpr = 1, cellSize = STUDIO ? 7 : 6.2;
+  let cellH = cellSize * 1.42, columns = 0, rows = 0, cells = [];
+  let pixels = null, lower = 0, upper = 255, shouldInvert = false;
+  let activeImage = null, imageIsDemo = true, started = false, lastFrame = 0;
+  let animationStart = 0, raf = 0, controlsHidden = false, calibrating = 0;
+  let markedEyes = [], eyes = readStoredEyes();
+  let gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 0 };
+  let blink = { start: -1, next: 0 };
+  let overlayFading = false;
+  let musicReady = false;
+  let glyphAtlas = [];
+  let contrastValues = null;
 
-      const sampleCanvas = document.createElement("canvas");
-      const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+  function readStoredEyes() {
+    try {
+      const raw = localStorage.getItem("living-ascii-eyes-v2");
+      const saved = raw ? JSON.parse(raw) : null;
+      if (Array.isArray(saved) && saved.length === 2 && saved.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))) return saved;
+    } catch (_) {}
+    return DEFAULT_EYES.map(p => ({ ...p }));
+  }
 
-      function effectiveInvert() {
-        return invertOverride === null ? autoInvert : Boolean(invertOverride);
+  function storeEyes() {
+    try { localStorage.setItem("living-ascii-eyes-v2", JSON.stringify(eyes)); } catch (_) {}
+  }
+
+  function makeDemoImage() {
+    const c = document.createElement("canvas");
+    c.width = 720; c.height = 1560;
+    const g = c.getContext("2d");
+    const w = c.width, h = c.height;
+    g.fillStyle = "#030303"; g.fillRect(0, 0, w, h);
+    const halo = g.createRadialGradient(360, 680, 80, 360, 720, 730);
+    halo.addColorStop(0, "#343434"); halo.addColorStop(1, "#030303");
+    g.fillStyle = halo; g.fillRect(0, 0, w, h);
+    // shoulders and neck
+    let grad = g.createLinearGradient(180, 950, 540, 1460);
+    grad.addColorStop(0, "#a5a5a5"); grad.addColorStop(.5, "#ededed"); grad.addColorStop(1, "#777777");
+    g.fillStyle = grad; g.beginPath(); g.moveTo(130, 1520); g.quadraticCurveTo(145, 1160, 280, 1080);
+    g.lineTo(440, 1080); g.quadraticCurveTo(600, 1180, 610, 1520); g.closePath(); g.fill();
+    g.fillStyle = "#b8b8b8"; g.fillRect(302, 950, 116, 230);
+    // hair silhouette
+    const hair = g.createLinearGradient(170, 300, 560, 1120);
+    hair.addColorStop(0, "#090909"); hair.addColorStop(.45, "#777777"); hair.addColorStop(1, "#111111");
+    g.fillStyle = hair; g.beginPath(); g.moveTo(190, 860); g.quadraticCurveTo(82, 520, 205, 250);
+    g.quadraticCurveTo(270, 90, 430, 170); g.quadraticCurveTo(635, 240, 565, 620);
+    g.quadraticCurveTo(600, 930, 520, 1120); g.lineTo(180, 1120); g.closePath(); g.fill();
+    // face
+    const skin = g.createRadialGradient(340, 610, 45, 365, 650, 310);
+    skin.addColorStop(0, "#f2f2f2"); skin.addColorStop(.72, "#b8b8b8"); skin.addColorStop(1, "#666666");
+    g.fillStyle = skin; g.beginPath(); g.ellipse(360, 620, 220, 330, 0, 0, Math.PI * 2); g.fill();
+    // hair framing the forehead and sides
+    g.fillStyle = "#151515"; g.beginPath(); g.moveTo(160, 560); g.quadraticCurveTo(110, 180, 360, 165);
+    g.quadraticCurveTo(560, 155, 590, 460); g.quadraticCurveTo(510, 365, 440, 350);
+    g.quadraticCurveTo(305, 315, 215, 480); g.closePath(); g.fill();
+    g.fillStyle = "#242424"; g.beginPath(); g.moveTo(180, 450); g.quadraticCurveTo(130, 810, 230, 1110);
+    g.quadraticCurveTo(150, 1010, 145, 760); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(520, 420); g.quadraticCurveTo(640, 750, 520, 1110);
+    g.quadraticCurveTo(585, 830, 500, 520); g.closePath(); g.fill();
+    // eyebrows and eyes
+    g.strokeStyle = "#242424"; g.lineWidth = 18; g.lineCap = "round";
+    g.beginPath(); g.moveTo(236, 555); g.quadraticCurveTo(282, 520, 320, 548); g.stroke();
+    g.beginPath(); g.moveTo(400, 548); g.quadraticCurveTo(455, 520, 492, 557); g.stroke();
+    for (const x of [280, 440]) {
+      g.fillStyle = "#eeeeee"; g.beginPath(); g.ellipse(x, 580, 57, 25, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#555555"; g.beginPath(); g.arc(x, 580, 18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#080808"; g.beginPath(); g.arc(x, 580, 10, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - 5, 573, 4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "#151515"; g.lineWidth = 7; g.beginPath(); g.moveTo(x - 55, 578); g.quadraticCurveTo(x, 545, x + 55, 578); g.stroke();
+    }
+    // nose, cheeks, lips
+    g.strokeStyle = "#777777"; g.lineWidth = 8; g.beginPath(); g.moveTo(360, 600); g.quadraticCurveTo(340, 730, 360, 746); g.stroke();
+    g.strokeStyle = "#555555"; g.lineWidth = 6; g.beginPath(); g.moveTo(330, 755); g.quadraticCurveTo(360, 774, 390, 755); g.stroke();
+    g.fillStyle = "#333333"; g.beginPath(); g.moveTo(290, 830); g.quadraticCurveTo(360, 790, 430, 830);
+    g.quadraticCurveTo(360, 920, 290, 830); g.fill();
+    g.fillStyle = "#bcbcbc"; g.beginPath(); g.moveTo(310, 835); g.quadraticCurveTo(360, 853, 410, 835);
+    g.quadraticCurveTo(360, 885, 310, 835); g.fill();
+    g.fillStyle = "rgba(255,255,255,.22)"; g.beginPath(); g.ellipse(245, 730, 55, 26, -.2, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(475, 730, 55, 26, .2, 0, Math.PI * 2); g.fill();
+    // soft film grain for dimensional character sampling
+    return c;
+  }
+
+  const demoImage = makeDemoImage();
+
+  function setSourceImage(img, isDemo) {
+    activeImage = img; imageIsDemo = !!isDemo; renderSource(); buildPortrait(false);
+  }
+
+  function renderSource() {
+    if (!activeImage) return;
+    source.width = Math.max(1, Math.round(width));
+    source.height = Math.max(1, Math.round(height));
+    sourceCtx.fillStyle = "#050505"; sourceCtx.fillRect(0, 0, source.width, source.height);
+    const iw = activeImage.naturalWidth || activeImage.width;
+    const ih = activeImage.naturalHeight || activeImage.height;
+    const scale = width / height > 0.9 ? Math.min(width / iw, height / ih) : Math.max(width / iw, height / ih);
+    const sw = iw * scale, sh = ih * scale;
+    stage.x = (width - sw) / 2; stage.y = (height - sh) / 2; stage.w = sw; stage.h = sh;
+    sourceCtx.imageSmoothingEnabled = true; sourceCtx.imageSmoothingQuality = "high";
+    sourceCtx.drawImage(activeImage, stage.x, stage.y, sw, sh);
+    pixels = sourceCtx.getImageData(0, 0, source.width, source.height).data;
+  }
+
+  function percentile(sorted, p) { return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))] || 0; }
+  function luminanceAt(x, y) {
+    const px = Math.max(0, Math.min(source.width - 1, Math.round(x)));
+    const py = Math.max(0, Math.min(source.height - 1, Math.round(y)));
+    const i = (py * source.width + px) * 4;
+    return (pixels[i] * .2126 + pixels[i + 1] * .7152 + pixels[i + 2] * .0722);
+  }
+  function mappedBrightness(luma) {
+    let v = shouldInvert ? 255 - luma : luma;
+    return Math.max(0, Math.min(255, (v - lower) * 255 / Math.max(1, upper - lower)));
+  }
+  function charFor(brightness) { return Math.max(0, Math.min(GLYPHS.length - 1, Math.round(brightness / 255 * (GLYPHS.length - 1)))); }
+
+  function buildAtlas() {
+    glyphAtlas = GLYPHS.split("").map(ch => {
+      const off = document.createElement("canvas");
+      off.width = Math.ceil(cellSize * dpr * 1.7); off.height = Math.ceil(cellH * dpr * 1.28);
+      const c = off.getContext("2d");
+      c.clearRect(0, 0, off.width, off.height); c.fillStyle = "#f1f1f1";
+      c.font = `600 ${Math.round(cellSize * dpr * 1.14)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      c.textBaseline = "middle"; c.textAlign = "center";
+      c.fillText(ch, off.width / 2, off.height / 2 + cellSize * dpr * .01);
+      return off;
+    });
+  }
+
+  function buildPortrait(restart) {
+    if (!pixels) return;
+    let edge = [];
+    const step = Math.max(1, Math.floor(Math.min(width, height) / 90));
+    for (let x = 0; x < width; x += step) { edge.push(luminanceAt(x, 0), luminanceAt(x, height - 1)); }
+    for (let y = 0; y < height; y += step) { edge.push(luminanceAt(0, y), luminanceAt(width - 1, y)); }
+    const edgeAvg = edge.reduce((a, b) => a + b, 0) / Math.max(1, edge.length);
+    shouldInvert = INVERT === null ? edgeAvg > 142 : !!INVERT;
+    if (STUDIO && ui.invert) shouldInvert = ui.invert.checked ? !shouldInvert : shouldInvert;
+
+    const sampleStep = cellSize;
+    cellH = cellSize * 1.42;
+    columns = Math.max(1, Math.floor(width / sampleStep));
+    rows = Math.max(1, Math.floor(height / cellH));
+    while (columns * rows > MAX_CELLS) { cellSize *= 1.035; cellH = cellSize * 1.42; columns = Math.max(1, Math.floor(width / cellSize)); rows = Math.max(1, Math.floor(height / cellH)); }
+
+    const raw = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) raw.push(luminanceAt((c + .5) * cellSize, (r + .5) * cellH));
+    const trans = raw.map(v => shouldInvert ? 255 - v : v).sort((a, b) => a - b);
+    lower = percentile(trans, .02); upper = percentile(trans, .98);
+    contrastValues = { lower, upper };
+    cells = [];
+    let k = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < columns; c++, k++) {
+        const x = c * cellSize, y = r * cellH;
+        const brightness = mappedBrightness(raw[k]);
+        if (brightness < 16) continue;
+        const targetX = x + (Math.random() - .5) * .8;
+        const targetY = y + (Math.random() - .5) * .8;
+        cells.push({ x: restart || REDUCED ? targetX : Math.random() * width,
+          y: restart || REDUCED ? targetY : Math.random() * height,
+          vx: restart || REDUCED ? 0 : (Math.random() - .5) * 28,
+          vy: restart || REDUCED ? 0 : (Math.random() - .5) * 28,
+          tx: targetX, ty: targetY, index: charFor(brightness), brightness,
+          delay: REDUCED ? 0 : (y / Math.max(1, height)) * 1.25 + Math.random() * .28,
+          opacity: REDUCED ? 1 : 0, flickerAt: Math.random() * 2.5,
+          seed: Math.random() * Math.PI * 2 });
       }
+    }
+    buildAtlas();
+    animationStart = performance.now();
+  }
 
-      function makeDemoPortrait() {
-        const demo = document.createElement("canvas");
-        demo.width = 900;
-        demo.height = 1100;
-        const g = demo.getContext("2d");
-        g.fillStyle = "#050505";
-        g.fillRect(0, 0, demo.width, demo.height);
+  function resize() {
+    width = Math.max(1, window.innerWidth); height = Math.max(1, window.innerHeight);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px"; canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (activeImage) { renderSource(); buildPortrait(true); }
+  }
 
-        const halo = g.createRadialGradient(450, 470, 80, 450, 520, 520);
-        halo.addColorStop(0, "#4b4b4b");
-        halo.addColorStop(.52, "#181818");
-        halo.addColorStop(1, "#050505");
-        g.fillStyle = halo;
-        g.fillRect(0, 0, 900, 1100);
+  function eyeScreenPoints() { return eyes.map(p => ({ x: stage.x + p.x * stage.w, y: stage.y + p.y * stage.h })); }
+  function smoothstep(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function currentEyeOpen(now) {
+    if (REDUCED) return 1;
+    if (blink.start < 0) return 1;
+    const elapsed = (now - blink.start) / 1000;
+    if (elapsed > .24) { blink.start = -1; blink.next = now + 3100 + Math.random() * 2800; return 1; }
+    const phase = elapsed / .24;
+    return 1 - .9 * Math.sin(Math.PI * phase);
+  }
 
-        // A softly lit, graphic bust used only when photo.jpg is unavailable.
-        const jacket = g.createLinearGradient(240, 760, 680, 1080);
-        jacket.addColorStop(0, "#777777");
-        jacket.addColorStop(.5, "#333333");
-        jacket.addColorStop(1, "#999999");
-        g.fillStyle = jacket;
-        g.beginPath();
-        g.moveTo(155, 1100);
-        g.bezierCurveTo(180, 880, 265, 790, 365, 765);
-        g.lineTo(535, 765);
-        g.bezierCurveTo(660, 800, 740, 895, 770, 1100);
-        g.closePath();
-        g.fill();
-
-        const neck = g.createLinearGradient(390, 650, 545, 850);
-        neck.addColorStop(0, "#b7b7b7");
-        neck.addColorStop(1, "#555555");
-        g.fillStyle = neck;
-        g.fillRect(375, 650, 155, 190);
-
-        const face = g.createRadialGradient(410, 430, 75, 460, 465, 300);
-        face.addColorStop(0, "#eeeeee");
-        face.addColorStop(.5, "#bdbdbd");
-        face.addColorStop(1, "#565656");
-        g.fillStyle = face;
-        g.beginPath();
-        g.moveTo(300, 260);
-        g.bezierCurveTo(330, 120, 570, 125, 615, 300);
-        g.bezierCurveTo(650, 475, 590, 690, 460, 725);
-        g.bezierCurveTo(335, 700, 275, 500, 300, 260);
-        g.fill();
-
-        const hair = g.createLinearGradient(300, 130, 560, 380);
-        hair.addColorStop(0, "#111111");
-        hair.addColorStop(1, "#696969");
-        g.fillStyle = hair;
-        g.beginPath();
-        g.moveTo(290, 365);
-        g.bezierCurveTo(245, 190, 335, 75, 475, 95);
-        g.bezierCurveTo(630, 110, 660, 245, 605, 370);
-        g.bezierCurveTo(570, 255, 500, 230, 435, 220);
-        g.bezierCurveTo(385, 260, 340, 310, 290, 365);
-        g.fill();
-
-        g.strokeStyle = "rgba(20,20,20,.88)";
-        g.lineWidth = 13;
-        g.lineCap = "round";
-        g.beginPath();
-        g.moveTo(345, 425); g.quadraticCurveTo(390, 395, 425, 425);
-        g.moveTo(490, 425); g.quadraticCurveTo(535, 395, 565, 425);
-        g.stroke();
-        g.fillStyle = "#171717";
-        g.beginPath(); g.ellipse(390, 438, 13, 8, 0, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.ellipse(530, 438, 13, 8, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = "rgba(35,35,35,.75)";
-        g.lineWidth = 10;
-        g.beginPath();
-        g.moveTo(463, 440); g.quadraticCurveTo(450, 520, 430, 550);
-        g.quadraticCurveTo(455, 570, 480, 552);
-        g.stroke();
-        g.strokeStyle = "#3a3a3a";
-        g.lineWidth = 12;
-        g.beginPath();
-        g.moveTo(405, 625); g.quadraticCurveTo(465, 665, 530, 620);
-        g.stroke();
-
-        const vignette = g.createRadialGradient(450, 480, 340, 450, 480, 700);
-        vignette.addColorStop(.55, "rgba(0,0,0,0)");
-        vignette.addColorStop(1, "rgba(0,0,0,.72)");
-        g.fillStyle = vignette;
-        g.fillRect(0, 0, 900, 1100);
-        return demo;
+  function eyeAdjustedIndex(cell, eyePoints, open) {
+    let sx = cell.tx + cellSize * .5, sy = cell.ty + cellH * .5;
+    for (let i = 0; i < eyePoints.length; i++) {
+      const e = eyePoints[i];
+      const rx = Math.max(14, stage.w * .052), ry = Math.max(8, stage.h * .018);
+      const dx = (sx - e.x) / rx, dy = (sy - e.y) / ry;
+      const dist = dx * dx + dy * dy;
+      if (dist < 1.55) {
+        const weight = 1 - smoothstep(.35, 1.55, dist);
+        sx -= gaze.x * 3.8 * weight;
+        sy += gaze.y * 2.0 * weight;
+        const compressedY = e.y + (sy - e.y) / Math.max(.13, open);
+        sy += (compressedY - sy) * weight;
       }
+    }
+    const b = mappedBrightness(luminanceAt(sx, sy));
+    return charFor(b);
+  }
 
-      function detectLightBackground(image) {
-        const test = document.createElement("canvas");
-        test.width = 40;
-        test.height = 40;
-        const testCtx = test.getContext("2d", { willReadFrequently: true });
-        drawCover(testCtx, image, 40, 40);
-        const data = testCtx.getImageData(0, 0, 40, 40).data;
-        let total = 0;
-        let count = 0;
-        for (let y = 0; y < 40; y++) {
-          for (let x = 0; x < 40; x++) {
-            if (x < 3 || x >= 37 || y < 3 || y >= 37) {
-              const i = (y * 40 + x) * 4;
-              total += .2126 * data[i] + .7152 * data[i + 1] + .0722 * data[i + 2];
-              count++;
-            }
-          }
+  function drawFrame(now) {
+    if (!started) return;
+    const dt = Math.min(.034, Math.max(.001, (now - (lastFrame || now)) / 1000));
+    lastFrame = now;
+    const elapsed = (now - animationStart) / 1000;
+    ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, width, height);
+
+    if (!REDUCED) {
+      if (now > gaze.next) { gaze.tx = (Math.random() - .5) * 1.0; gaze.ty = (Math.random() - .5) * .55; gaze.next = now + 2600 + Math.random() * 3000; }
+      if (pointer.active) {
+        const e = eyeScreenPoints();
+        const mid = e.reduce((a, p) => ({ x: a.x + p.x / 2, y: a.y + p.y / 2 }), { x: 0, y: 0 });
+        gaze.tx = Math.max(-1, Math.min(1, (pointer.x - mid.x) / Math.max(100, stage.w * .22)));
+        gaze.ty = Math.max(-.65, Math.min(.65, (pointer.y - mid.y) / Math.max(100, stage.h * .12)));
+      }
+      gaze.x += (gaze.tx - gaze.x) * (1 - Math.exp(-3.5 * dt));
+      gaze.y += (gaze.ty - gaze.y) * (1 - Math.exp(-3.5 * dt));
+      if (blink.start < 0 && now > blink.next) blink.start = now;
+    }
+    const open = currentEyeOpen(now);
+    const eyePoints = eyeScreenPoints();
+    const repelRadius = Math.max(width, height) * .14;
+    const spring = 55, damping = Math.exp(-8 * dt);
+
+    for (const p of cells) {
+      const show = Math.max(0, Math.min(1, (elapsed - p.delay) / .72));
+      p.opacity += (show - p.opacity) * (1 - Math.exp(-7 * dt));
+      if (p.opacity < .008 && !REDUCED) continue;
+      if (!REDUCED) {
+        let fx = (p.tx - p.x) * spring, fy = (p.ty - p.y) * spring;
+        if (pointer.active) {
+          const dx = p.x - pointer.x, dy = p.y - pointer.y, dist = Math.hypot(dx, dy);
+          if (dist > .01 && dist < repelRadius) { const force = (1 - dist / repelRadius) * 780; fx += dx / dist * force; fy += dy / dist * force; }
         }
-        return count > 0 && total / count > 142;
-      }
+        p.vx = (p.vx + fx * dt) * damping; p.vy = (p.vy + fy * dt) * damping;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (now / 1000 > p.flickerAt && Math.random() < .0012) { p.index = Math.min(GLYPHS.length - 1, p.index + 1); p.flickerAt = now / 1000 + .2 + Math.random() * 1.8; }
+      } else { p.x = p.tx; p.y = p.ty; }
+      const eyeDist = eyePoints.some(e => Math.abs(p.tx + cellSize / 2 - e.x) < stage.w * .065 && Math.abs(p.ty + cellH / 2 - e.y) < stage.h * .03);
+      const idx = eyeDist && !REDUCED ? eyeAdjustedIndex(p, eyePoints, open) : p.index;
+      ctx.globalAlpha = Math.min(1, p.opacity) * (.68 + p.brightness / 255 * .32);
+      const atlas = glyphAtlas[idx] || glyphAtlas[0];
+      ctx.drawImage(atlas, p.x - cellSize * .05, p.y - cellH * .02, cellSize * 1.22, cellH * 1.14);
+    }
+    ctx.globalAlpha = 1;
 
-      function drawCover(targetCtx, image, width, height) {
-        const iw = image.naturalWidth || image.width;
-        const ih = image.naturalHeight || image.height;
-        if (!iw || !ih) return;
-        const scale = Math.max(width / iw, height / ih);
-        const sw = width / scale;
-        const sh = height / scale;
-        const sx = (iw - sw) / 2;
-        const sy = (ih - sh) / 2;
-        targetCtx.clearRect(0, 0, width, height);
-        targetCtx.drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
-      }
+    if (STUDIO && calibrating) {
+      ctx.save(); ctx.strokeStyle = "#d8c58b"; ctx.fillStyle = "#d8c58b"; ctx.lineWidth = 1.5;
+      eyePoints.forEach((e, i) => { ctx.beginPath(); ctx.arc(e.x, e.y, 8, 0, Math.PI * 2); ctx.stroke(); ctx.fillText(i ? "R" : "L", e.x + 12, e.y - 10); });
+      markedEyes.forEach((e, i) => { ctx.beginPath(); ctx.arc(stage.x + e.x * stage.w, stage.y + e.y * stage.h, 6, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+    }
+    raf = requestAnimationFrame(drawFrame);
+  }
 
-      function resizeCanvas() {
-        viewWidth = Math.max(1, window.innerWidth);
-        viewHeight = Math.max(1, window.innerHeight);
-        dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
-        canvas.width = Math.round(viewWidth * dpr);
-        canvas.height = Math.round(viewHeight * dpr);
-        canvas.style.width = viewWidth + "px";
-        canvas.style.height = viewHeight + "px";
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (sourceImage) rebuildPortrait(true);
-      }
+  function replay() {
+    if (!pixels) return;
+    if (REDUCED) { buildPortrait(true); return; }
+    const now = performance.now(); animationStart = now; lastFrame = 0;
+    for (const p of cells) {
+      p.x = Math.random() * width; p.y = Math.random() * height;
+      p.vx = (Math.random() - .5) * 40; p.vy = (Math.random() - .5) * 40;
+      p.opacity = 0; p.delay = (p.ty / Math.max(1, height)) * 1.25 + Math.random() * .28;
+    }
+  }
 
-      function buildSprites(size) {
-        sprites = CHARS.split("").map((character) => {
-          const sprite = document.createElement("canvas");
-          const sw = Math.max(8, Math.ceil(size * dpr * 1.38));
-          const sh = Math.max(10, Math.ceil(size * dpr * 1.55));
-          sprite.width = sw;
-          sprite.height = sh;
-          const sctx = sprite.getContext("2d");
-          sctx.clearRect(0, 0, sw, sh);
-          sctx.fillStyle = "#fff";
-          sctx.textAlign = "center";
-          sctx.textBaseline = "middle";
-          sctx.font = `bold ${Math.max(8, size * dpr * 1.2)}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
-          sctx.fillText(character, sw / 2, sh / 2 + size * dpr * .015);
-          return sprite;
-        });
-      }
+  function enterExperience() {
+    if (started) return;
+    started = true; animationStart = performance.now(); lastFrame = 0;
+    if (entry) { entry.classList.add("leaving"); setTimeout(() => entry.remove(), 900); }
+    if (musicReady) {
+      try {
+        audio.volume = 0;
+        const play = audio.play();
+        if (play && typeof play.then === "function") play.then(() => {
+          const t0 = performance.now();
+          const fade = () => { if (!audio.isConnected || audio.paused) return; const v = Math.min(.52, (performance.now() - t0) / 1500 * .52); audio.volume = v; if (v < .52) requestAnimationFrame(fade); };
+          requestAnimationFrame(fade);
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    if (hint) hint.classList.add("visible");
+    raf = requestAnimationFrame(drawFrame);
+  }
 
-      function percentile(sorted, fraction) {
-        if (!sorted.length) return 0;
-        return sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor((sorted.length - 1) * fraction)))];
-      }
+  function prepareSoundtrack() {
+    if (!enterButton) return;
+    const label = enterButton.textContent.trim();
+    enterButton.disabled = true;
+    enterButton.textContent = "PREPARING SOUND…";
+    const enable = () => { if (musicReady) return; musicReady = true; enterButton.disabled = false; enterButton.textContent = label; };
+    fetch(MUSIC, { cache: "force-cache" }).then(response => {
+      if (!response.ok) throw new Error("Soundtrack not found");
+      return response.text();
+    }).then(encoded => {
+      const binary = atob(encoded.replace(/\s/g, ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      audio.src = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+      audio.addEventListener("canplay", enable, { once: true });
+      audio.addEventListener("error", () => { enterButton.disabled = false; enterButton.textContent = "ENTER WITHOUT SOUND"; }, { once: true });
+      audio.load();
+      if (audio.readyState >= 3) enable();
+      setTimeout(() => { if (!musicReady && audio.readyState >= 2) enable(); }, 2500);
+    }).catch(() => { enterButton.disabled = false; enterButton.textContent = "ENTER WITHOUT SOUND"; });
+  }
 
-      function rebuildPortrait(resetAnimation) {
-        if (!sourceImage) return;
-        const requestedCell = STUDIO ? cellSize : 7;
-        let actualCell = Math.max(5, requestedCell);
-        const estimated = Math.floor(viewWidth / actualCell) * Math.floor(viewHeight / actualCell);
-        if (estimated > MAX_CELLS) actualCell = Math.max(actualCell, Math.sqrt((viewWidth * viewHeight) / MAX_CELLS));
-        let cols = Math.max(1, Math.floor(viewWidth / actualCell));
-        let rows = Math.max(1, Math.floor(viewHeight / actualCell));
-        while (cols * rows > MAX_CELLS) {
-          actualCell += .25;
-          cols = Math.max(1, Math.floor(viewWidth / actualCell));
-          rows = Math.max(1, Math.floor(viewHeight / actualCell));
-        }
-        const offsetX = (viewWidth - cols * actualCell) / 2;
-        const offsetY = (viewHeight - rows * actualCell) / 2;
-        sampleCanvas.width = cols;
-        sampleCanvas.height = rows;
-        sampleCtx.imageSmoothingEnabled = true;
-        sampleCtx.imageSmoothingQuality = "high";
-        drawCover(sampleCtx, sourceImage, cols, rows);
+  function loadPhotoFile(file) {
+    if (!file || !file.type || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => { setSourceImage(img, false); if (hint) hint.textContent = "Photo loaded · mark both eyes for the most natural movement"; };
+      img.onerror = () => { if (hint) hint.textContent = "That image could not be opened. Try a JPG or PNG."; };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
-        const pixels = sampleCtx.getImageData(0, 0, cols, rows).data;
-        const brightness = new Float32Array(cols * rows);
-        const sorted = [];
-        const inverted = effectiveInvert();
-        for (let i = 0, p = 0; i < brightness.length; i++, p += 4) {
-          let value = .2126 * pixels[p] + .7152 * pixels[p + 1] + .0722 * pixels[p + 2];
-          if (inverted) value = 255 - value;
-          brightness[i] = value;
-          sorted.push(value);
-        }
-        sorted.sort((a, b) => a - b);
-        const low = percentile(sorted, .02);
-        const high = percentile(sorted, .98);
-        const range = Math.max(1, high - low);
-        const nextCells = [];
-        for (let row = 0; row < rows; row++) {
-          for (let col = 0; col < cols; col++) {
-            const raw = brightness[row * cols + col];
-            const value = Math.max(0, Math.min(1, (raw - low) / range));
-            if (value < .105) continue;
-            const glyph = Math.max(0, Math.min(CHARS.length - 1, Math.round(value * (CHARS.length - 1))));
-            const targetX = offsetX + col * actualCell;
-            const targetY = offsetY + row * actualCell;
-            const startX = Math.random() * viewWidth;
-            const startY = Math.random() * viewHeight;
-            nextCells.push({
-              x: reducedMotion.matches ? targetX : startX,
-              y: reducedMotion.matches ? targetY : startY,
-              vx: 0,
-              vy: 0,
-              tx: targetX,
-              ty: targetY,
-              glyph,
-              drawGlyph: glyph,
-              alpha: reducedMotion.matches ? 1 : 0,
-              delay: (row / Math.max(1, rows - 1)) * 1.05 + Math.random() * .22,
-              active: reducedMotion.matches,
-              flicker: 0
-            });
-          }
-        }
-        cells = nextCells;
-        renderCellSize = actualCell;
-        buildSprites(actualCell);
-        if (resetAnimation) replayAnimation();
-      }
+  function toggleControls(force) {
+    if (!STUDIO) return;
+    controlsHidden = typeof force === "boolean" ? force : !controlsHidden;
+    ui.toolbar.classList.toggle("hidden", controlsHidden);
+    document.body.classList.toggle("controls-hidden", controlsHidden);
+    ui.hide.textContent = controlsHidden ? "Show controls" : "Hide controls";
+  }
 
-      function replayAnimation() {
-        elapsed = 0;
-        for (const cell of cells) {
-          if (reducedMotion.matches) {
-            cell.x = cell.tx;
-            cell.y = cell.ty;
-            cell.vx = 0;
-            cell.vy = 0;
-            cell.alpha = 1;
-            cell.active = true;
-          } else {
-            cell.x = Math.random() * viewWidth;
-            cell.y = Math.random() * viewHeight;
-            cell.vx = (Math.random() - .5) * 35;
-            cell.vy = (Math.random() - .5) * 35;
-            cell.alpha = 0;
-            cell.active = false;
-            cell.flicker = 0;
-          }
-        }
-      }
+  function beginCalibration() {
+    calibrating = 1; markedEyes = [];
+    ui.calibration.textContent = "Tap the centre of the LEFT eye, then the RIGHT eye.";
+    ui.eyes.textContent = "Tap left eye…";
+    canvas.style.cursor = "crosshair";
+  }
 
-      function setSource(image, name, resetInvert) {
-        sourceImage = image;
-        sourceName = name || "photo";
-        if (resetInvert) invertOverride = INVERT;
-        autoInvert = detectLightBackground(image);
-        if (STUDIO && ui) ui.invert.checked = effectiveInvert();
-        rebuildPortrait(true);
-      }
+  function onCanvasTap(event) {
+    if (!STUDIO || !calibrating) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left - stage.x) / Math.max(1, stage.w)));
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top - stage.y) / Math.max(1, stage.h)));
+    markedEyes.push({ x, y });
+    if (markedEyes.length === 1) { ui.eyes.textContent = "Tap right eye…"; }
+    else {
+      eyes = markedEyes.map(p => ({ ...p })); storeEyes(); calibrating = 0; canvas.style.cursor = "default";
+      ui.eyes.textContent = "Eyes saved ✓"; ui.calibration.textContent = "Eye positions saved on this device for the view-only page.";
+      setTimeout(() => { if (ui.eyes) ui.eyes.textContent = "Set eye positions"; }, 1800);
+    }
+  }
 
-      function loadInitialPhoto() {
-        const image = new Image();
-        image.onload = () => setSource(image, PHOTO, true);
-        image.onerror = () => setSource(makeDemoPortrait(), "built-in demo", true);
-        image.src = PHOTO;
-      }
+  function loadDefaultPhoto() {
+    const img = new Image();
+    img.onload = () => setSourceImage(img, false);
+    img.onerror = () => setSourceImage(demoImage, true);
+    img.src = PHOTO;
+  }
 
-      function loadSelectedFile(file) {
-        if (!file || !file.type || !file.type.startsWith("image/")) return;
-        const reader = new FileReader();
-        reader.onerror = () => window.alert("That image could not be read. Please try another file.");
-        reader.onload = () => {
-          const image = new Image();
-          image.onload = () => setSource(image, file.name, true);
-          image.onerror = () => window.alert("That image could not be opened. Please try another file.");
-          image.src = String(reader.result);
-        };
-        reader.readAsDataURL(file);
-      }
+  function setupStudio() {
+    if (!STUDIO) return;
+    ui.file.addEventListener("change", e => loadPhotoFile(e.target.files && e.target.files[0]));
+    ui.size.addEventListener("input", () => {
+      cellSize = Number(ui.size.value); ui.sizeLabel.textContent = `${cellSize}px`;
+      if (activeImage) { renderSource(); buildPortrait(true); }
+    });
+    ui.invert.addEventListener("change", () => { if (activeImage) buildPortrait(true); });
+    ui.replay.addEventListener("click", replay);
+    ui.eyes.addEventListener("click", beginCalibration);
+    ui.hide.addEventListener("click", () => toggleControls());
+    ui.drop.addEventListener("dragover", e => { e.preventDefault(); document.body.classList.add("dragging"); });
+    ui.drop.addEventListener("dragleave", () => document.body.classList.remove("dragging"));
+    ui.drop.addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("dragging"); loadPhotoFile(e.dataTransfer.files[0]); });
+    canvas.addEventListener("click", onCanvasTap);
+    document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "h") toggleControls(); if (e.key === "Escape" && calibrating) { calibrating = 0; markedEyes = []; canvas.style.cursor = "default"; ui.eyes.textContent = "Set eye positions"; } });
+    canvas.addEventListener("dblclick", () => toggleControls(false));
+  }
 
-      function scatterAt(x, y) {
-        const radius = Math.max(viewWidth, viewHeight) * .14;
-        for (const cell of cells) {
-          const dx = cell.x - x;
-          const dy = cell.y - y;
-          const distance = Math.hypot(dx, dy);
-          if (distance >= radius) continue;
-          const angle = distance > .001 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
-          const force = (1 - distance / radius) * (650 + Math.random() * 350);
-          cell.vx += Math.cos(angle) * force;
-          cell.vy += Math.sin(angle) * force;
-          cell.active = true;
-          cell.alpha = Math.max(cell.alpha, .45);
-        }
-      }
+  canvas.addEventListener("pointermove", e => { pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true; });
+  canvas.addEventListener("pointerleave", () => { pointer.active = false; });
+  canvas.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") pointer.active = false; }, { passive: true });
+  canvas.addEventListener("pointerdown", e => {
+    if (STUDIO && calibrating) return;
+    const radius = Math.max(width, height) * .16;
+    for (const p of cells) {
+      const dx = p.x - e.clientX, dy = p.y - e.clientY, dist = Math.hypot(dx, dy);
+      if (dist < radius && dist > 0.1) { const impulse = (1 - dist / radius) * 520; p.vx += dx / dist * impulse; p.vy += dy / dist * impulse; }
+    }
+  }, { passive: true });
+  window.addEventListener("resize", resize, { passive: true });
+  if (enterButton) enterButton.addEventListener("click", enterExperience);
 
-      function update(dt) {
-        if (reducedMotion.matches) return;
-        elapsed += dt;
-        const damping = Math.exp(-8 * dt);
-        const pushRadius = Math.max(viewWidth, viewHeight) * .14;
-        for (const cell of cells) {
-          if (!cell.active) {
-            if (elapsed < cell.delay) continue;
-            cell.active = true;
-          }
-          const dx = cell.tx - cell.x;
-          const dy = cell.ty - cell.y;
-          let ax = dx * 55;
-          let ay = dy * 55;
-          if (pointer.active) {
-            const awayX = cell.x - pointer.x;
-            const awayY = cell.y - pointer.y;
-            const distance = Math.hypot(awayX, awayY);
-            if (distance > .001 && distance < pushRadius) {
-              const falloff = 1 - distance / pushRadius;
-              const push = 1550 * falloff * falloff;
-              ax += awayX / distance * push;
-              ay += awayY / distance * push;
-            }
-          }
-          cell.vx = (cell.vx + ax * dt) * damping;
-          cell.vy = (cell.vy + ay * dt) * damping;
-          cell.x += cell.vx * dt;
-          cell.y += cell.vy * dt;
-          cell.alpha = Math.min(1, cell.alpha + dt * 2.8);
-
-          if (cell.flicker > 0) {
-            cell.flicker -= dt;
-            cell.drawGlyph = Math.min(CHARS.length - 1, cell.glyph + 1);
-          } else {
-            cell.drawGlyph = cell.glyph;
-            if (Math.random() < dt * .008 && cell.glyph < CHARS.length - 1) {
-              cell.flicker = .08 + Math.random() * .12;
-            }
-          }
-        }
-      }
-
-      function draw() {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#050505";
-        ctx.fillRect(0, 0, viewWidth, viewHeight);
-        for (const cell of cells) {
-          if (cell.alpha <= .005) continue;
-          const sprite = sprites[cell.drawGlyph] || sprites[cell.glyph];
-          ctx.globalAlpha = Math.min(1, cell.alpha * .94);
-          ctx.drawImage(sprite, cell.x - renderCellSize * .08, cell.y - renderCellSize * .19, renderCellSize * 1.16, renderCellSize * 1.35);
-        }
-        ctx.globalAlpha = 1;
-      }
-
-      function animate(timestamp) {
-        if (!lastFrame) lastFrame = timestamp;
-        const dt = Math.min(.033, Math.max(0, (timestamp - lastFrame) / 1000));
-        lastFrame = timestamp;
-        update(dt);
-        draw();
-        frameRequest = window.requestAnimationFrame(animate);
-      }
-
-      function toggleControls(force) {
-        if (!STUDIO || !ui) return;
-        controlsHidden = typeof force === "boolean" ? force : !controlsHidden;
-        ui.toolbar.classList.toggle("hidden", controlsHidden);
-        document.body.classList.toggle("controls-hidden", controlsHidden);
-        ui.hide.setAttribute("aria-pressed", String(controlsHidden));
-      }
-
-      function setupStudio() {
-        if (!STUDIO || !ui) return;
-        ui.file.addEventListener("change", (event) => {
-          const file = event.target.files && event.target.files[0];
-          if (file) loadSelectedFile(file);
-          event.target.value = "";
-        });
-        ui.cell.addEventListener("input", () => {
-          cellSize = Number(ui.cell.value);
-          ui.cellValue.value = cellSize + "px";
-          ui.cellValue.textContent = cellSize + "px";
-          if (sourceImage) rebuildPortrait(true);
-        });
-        ui.invert.addEventListener("change", () => {
-          invertOverride = ui.invert.checked;
-          if (sourceImage) rebuildPortrait(true);
-        });
-        ui.replay.addEventListener("click", replayAnimation);
-        ui.hide.addEventListener("click", () => toggleControls(true));
-        canvas.addEventListener("dblclick", () => toggleControls(false));
-        document.addEventListener("keydown", (event) => {
-          if (event.key && event.key.toLowerCase() === "h" && !event.repeat) {
-            const target = event.target;
-            if (target && /INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
-            toggleControls();
-          }
-        });
-        ["dragenter", "dragover"].forEach((type) => document.addEventListener(type, (event) => {
-          event.preventDefault();
-          document.body.classList.add("dragging");
-        }));
-        ["dragleave", "dragend", "drop"].forEach((type) => document.addEventListener(type, (event) => {
-          event.preventDefault();
-          if (type === "drop") {
-            const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-            if (file) loadSelectedFile(file);
-          }
-          document.body.classList.remove("dragging");
-        }));
-      }
-
-      canvas.addEventListener("pointermove", (event) => {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = event.clientX - rect.left;
-        pointer.y = event.clientY - rect.top;
-        pointer.active = event.pointerType === "mouse" || event.buttons > 0 || event.pointerType === "pen";
-        if (event.pointerType === "touch") pointer.active = true;
-      }, { passive: true });
-      canvas.addEventListener("pointerdown", (event) => {
-        const rect = canvas.getBoundingClientRect();
-        pointer.x = event.clientX - rect.left;
-        pointer.y = event.clientY - rect.top;
-        pointer.active = true;
-        scatterAt(pointer.x, pointer.y);
-      }, { passive: true });
-      canvas.addEventListener("pointerup", (event) => {
-        if (event.pointerType !== "mouse") pointer.active = false;
-      }, { passive: true });
-      canvas.addEventListener("pointercancel", () => { pointer.active = false; }, { passive: true });
-      canvas.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") pointer.active = false;
-      }, { passive: true });
-
-      window.addEventListener("resize", resizeCanvas, { passive: true });
-      if (reducedMotion.addEventListener) {
-        reducedMotion.addEventListener("change", () => {
-          if (sourceImage) rebuildPortrait(true);
-        });
-      }
-
-      setupStudio();
-      resizeCanvas();
-      loadInitialPhoto();
-      frameRequest = window.requestAnimationFrame(animate);
-      window.addEventListener("pagehide", () => {
-        if (frameRequest) window.cancelAnimationFrame(frameRequest);
-      }, { once: true });
-    })();
+  resize(); setupStudio(); loadDefaultPhoto();
+  // Decode the soundtrack before enabling the enter button so the first tap can start it on mobile.
+  prepareSoundtrack();
+  blink.next = performance.now() + 1800;
+  if (REDUCED && hint) hint.textContent = "Reduced motion is enabled on this device.";
+})();
   </script>
 </body>
 </html>
