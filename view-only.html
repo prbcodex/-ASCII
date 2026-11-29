@@ -33,7 +33,7 @@
   const PHOTO = "photo.jpg";
   const INVERT = null; // null = auto-detect a light background; true/false = force
   const MUSIC = "music.b64";
-  const DEFAULT_EYES = [{ x: 0.39, y: 0.365 }, { x: 0.61, y: 0.365 }];
+  const DEFAULT_EYES = [{ x: 0.43, y: 0.28 }, { x: 0.78, y: 0.26 }];
   const MAX_CELLS = 24000;
   const GLYPHS = ".:-=+*#%@";
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,7 +63,7 @@
     calibration: document.getElementById("calibration-note")
   } : null;
 
-  let width = 1, height = 1, dpr = 1, cellSize = STUDIO ? 7 : 6.2;
+  let width = 1, height = 1, dpr = 1, cellSize = 4;
   let cellH = cellSize * 1.42, columns = 0, rows = 0, cells = [];
   let pixels = null, lower = 0, upper = 255, shouldInvert = false;
   let activeImage = null, imageIsDemo = true, started = false, lastFrame = 0;
@@ -159,7 +159,7 @@
     sourceCtx.fillStyle = "#050505"; sourceCtx.fillRect(0, 0, source.width, source.height);
     const iw = activeImage.naturalWidth || activeImage.width;
     const ih = activeImage.naturalHeight || activeImage.height;
-    const scale = width / height > 0.9 ? Math.min(width / iw, height / ih) : Math.max(width / iw, height / ih);
+    const scale = Math.min(width / iw, height / ih); // contain the full portrait; never crop the face
     const sw = iw * scale, sh = ih * scale;
     stage.x = (width - sw) / 2; stage.y = (height - sh) / 2; stage.w = sw; stage.h = sh;
     sourceCtx.imageSmoothingEnabled = true; sourceCtx.imageSmoothingQuality = "high";
